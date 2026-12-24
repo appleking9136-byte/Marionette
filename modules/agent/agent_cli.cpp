@@ -217,11 +217,44 @@ static int _spawn_daemon(const String &p_project) {
 	args.push_back("--agent-daemon");
 	args.push_back("--path");
 	args.push_back(p_project);
+#ifdef _WIN32
+	// The console wrapper (.console.exe) waits for every process in its job,
+	// so a daemon started the usual way would keep --agent-call from
+	// returning for as long as the daemon lives. Start it outside the job,
+	// with no inherited handles and no console.
+	String cmd = "\"" + OS::get_singleton()->get_executable_path().replace("/", "\\") + "\"";
+	for (const String &a : args) {
+		String v = a;
+		while (v.ends_with("\\") || v.ends_with("/")) {
+			v = v.substr(0, v.length() - 1); // a trailing backslash would escape the closing quote
+		}
+		cmd += " \"" + v.replace("\"", "\\\"") + "\"";
+	}
+	STARTUPINFOW si;
+	ZeroMemory(&si, sizeof(si));
+	si.cb = sizeof(si);
+	PROCESS_INFORMATION pi;
+	ZeroMemory(&pi, sizeof(pi));
+	const DWORD base = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | NORMAL_PRIORITY_CLASS;
+	Char16String wcmd = cmd.utf16();
+	BOOL ok = CreateProcessW(nullptr, (LPWSTR)wcmd.ptrw(), nullptr, nullptr, FALSE, base | CREATE_BREAKAWAY_FROM_JOB, nullptr, nullptr, &si, &pi);
+	if (!ok) {
+		wcmd = cmd.utf16(); // CreateProcessW may modify the buffer
+		ok = CreateProcessW(nullptr, (LPWSTR)wcmd.ptrw(), nullptr, nullptr, FALSE, base, nullptr, nullptr, &si, &pi);
+	}
+	if (!ok) {
+		return 0;
+	}
+	CloseHandle(pi.hThread);
+	CloseHandle(pi.hProcess);
+	return (int)pi.dwProcessId;
+#else
 	ProcessID pid = 0;
 	if (OS::get_singleton()->create_process(OS::get_singleton()->get_executable_path(), args, &pid) != OK) {
 		return 0;
 	}
 	return (int)pid;
+#endif
 }
 
 static Array _specs() {
