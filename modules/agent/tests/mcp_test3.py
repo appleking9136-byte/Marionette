@@ -2,8 +2,8 @@
 """v0.3 tests: revisions/conflicts, change receipts, brief mode, --agent-call CLI."""
 import json, os, shutil, subprocess, sys, time, threading, signal
 
-GODOT = sys.argv[1]
-SRC = sys.argv[2]
+GODOT = os.path.abspath(sys.argv[1])
+SRC = os.path.abspath(sys.argv[2])
 OUT = sys.argv[3] if len(sys.argv) > 3 else "/tmp/agent_test3"
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)

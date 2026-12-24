@@ -37,7 +37,7 @@ jobs:
           sudo apt-get install -y -qq build-essential scons pkg-config libx11-dev libxcursor-dev libxinerama-dev \
             libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev \
             libwayland-dev libegl1-mesa-dev libgles2-mesa-dev libgbm-dev libgl1-mesa-dri libegl-mesa0 mold
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: .scons_cache
           key: scons-linux-${{ matrix.arch }}-${{ github.sha }}
@@ -46,6 +46,12 @@ jobs:
         env:
           SCONS_CACHE: ${{ github.workspace }}/.scons_cache
         run: scons -j$(nproc) platform=linuxbsd arch=${{ matrix.arch }} linker=mold $SCONS_FLAGS
+      # Saved even when a later step fails, so a rerun does not rebuild everything.
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .scons_cache
+          key: scons-linux-${{ matrix.arch }}-${{ github.sha }}-${{ github.run_attempt }}
       - name: Official Godot 4.8 (for the compatibility test)
         run: |
           a=${{ matrix.arch }}
@@ -84,7 +90,7 @@ jobs:
           sudo apt-get install -y -qq scons mingw-w64 lld
           sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
           sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: .scons_cache
           key: scons-windows-${{ github.sha }}
@@ -93,6 +99,11 @@ jobs:
         env:
           SCONS_CACHE: ${{ github.workspace }}/.scons_cache
         run: scons -j$(nproc) platform=windows arch=x86_64 use_mingw=yes d3d12=no LINKFLAGS=-fuse-ld=lld $SCONS_FLAGS
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .scons_cache
+          key: scons-windows-${{ github.sha }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
           name: windows-bin

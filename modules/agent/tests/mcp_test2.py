@@ -2,8 +2,8 @@
 """Tests for v0.2: interactive game sessions, undo (file + live editor)."""
 import base64, json, os, shutil, subprocess, sys, time, threading
 
-GODOT = sys.argv[1]
-SRC = sys.argv[2]
+GODOT = os.path.abspath(sys.argv[1])
+SRC = os.path.abspath(sys.argv[2])
 OUT = sys.argv[3] if len(sys.argv) > 3 else "/tmp/agent_test2"
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)

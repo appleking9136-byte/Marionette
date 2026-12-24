@@ -2,7 +2,7 @@
 """v0.4 tests: scene_preview (multi-view, no scripts) and project_query."""
 import json, os, shutil, struct, subprocess, sys, time, threading
 
-GODOT, SRC = sys.argv[1], sys.argv[2]
+GODOT, SRC = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 OUT = sys.argv[3] if len(sys.argv) > 3 else "/tmp/agent_test4"
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)

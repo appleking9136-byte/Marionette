@@ -4,7 +4,7 @@ undo, a headless game run, the AI activity log, and the --agent-call CLI.
 usage: smoke.py <editor binary> <test project dir> [out dir]"""
 import json, os, shutil, subprocess, sys, tempfile, threading, time
 
-GODOT, SRC = sys.argv[1], sys.argv[2]
+GODOT, SRC = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 OUT = sys.argv[3] if len(sys.argv) > 3 else os.path.join(tempfile.gettempdir(), "marionette_smoke")
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)
