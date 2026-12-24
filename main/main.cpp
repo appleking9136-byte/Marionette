@@ -570,6 +570,10 @@ void Main::print_help(const char *p_binary) {
 	print_help_option("--gpu-index <device_index>", "Use a specific GPU (only available on the Forward+/Mobile renderers; run with --verbose to get a list of available devices).\n");
 	print_help_option("--text-driver <driver>", "Text driver (used for font rendering, bidirectional support and shaping).\n");
 	print_help_option("--tablet-driver <driver>", "Pen tablet input driver.\n");
+	print_help_option("--agent", "[Godot Agent] Run the built-in MCP server on stdin/stdout (JSON-RPC 2.0). Engine logs go to stderr.\n");
+	print_help_option("--agent-call <tool> [json]", "[Godot Agent] Call one tool from a shell and print its JSON result. 'list' shows all tools.\n");
+	print_help_option("--agent-daemon", "[Godot Agent] Background editor serving --agent-call (started automatically).\n");
+	print_help_option("--offscreen", "[Godot Agent] Render for real with OpenGL 3.3 and no window system (EGL surfaceless). Linux only.\n");
 	print_help_option("--headless", "Enable headless mode (--display-driver headless --audio-driver Dummy). Useful for servers and with --script.\n");
 	print_help_option("--log-file <file>", "Write output/error log to the specified path instead of the default location defined by the project.\n");
 	print_help_option("", "<file> path should be absolute or relative to the project directory.\n");
@@ -1463,6 +1467,17 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 				goto error;
 			}
 
+		} else if (arg == "--agent" || arg == "--agent-daemon") { // Godot Agent: built-in MCP server (runs inside the editor).
+			audio_driver = NULL_AUDIO_DRIVER;
+#ifdef TOOLS_ENABLED
+			editor = true;
+#endif
+			main_args.push_back(arg);
+		} else if (arg == "--offscreen") { // Godot Agent: real OpenGL rendering with no window system.
+			display_driver = "offscreen";
+			rendering_driver = "opengl3";
+			rendering_method = "gl_compatibility";
+			audio_driver = NULL_AUDIO_DRIVER;
 		} else if (arg == "--headless") { // enable headless mode (no audio, no rendering).
 
 			audio_driver = NULL_AUDIO_DRIVER;

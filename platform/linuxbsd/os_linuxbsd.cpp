@@ -53,6 +53,7 @@
 #ifdef WAYLAND_ENABLED
 #include "wayland/detect_prime_egl.h"
 #include "wayland/display_server_wayland.h"
+#include "display_server_offscreen.h"
 #endif
 
 #if defined(RD_ENABLED)
@@ -1330,6 +1331,9 @@ OS_LinuxBSD::OS_LinuxBSD() {
 
 #ifdef WAYLAND_ENABLED
 	DisplayServerWayland::register_wayland_driver();
+#endif
+#if defined(WAYLAND_ENABLED) && defined(EGL_ENABLED) && defined(GLES3_ENABLED)
+	DisplayServerOffscreen::register_offscreen_driver(); // Godot Agent
 #endif
 
 #ifdef FONTCONFIG_ENABLED

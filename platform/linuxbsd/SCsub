@@ -26,6 +26,7 @@ if env["x11"]:
 
 if env["wayland"]:
     common_linuxbsd += SConscript("wayland/SCsub")
+    common_linuxbsd.append("display_server_offscreen.cpp")  # Godot Agent
 
 if env["speechd"]:
     common_linuxbsd.append("tts_linux.cpp")

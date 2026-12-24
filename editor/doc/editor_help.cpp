@@ -3030,7 +3030,9 @@ void EditorHelp::_compute_doc_version_hash() {
 }
 
 String EditorHelp::get_cache_full_path() {
-	return EditorPaths::get_singleton()->get_cache_dir().path_join(vformat("editor_doc_cache-%d.%d.res", GODOT_VERSION_MAJOR, GODOT_VERSION_MINOR));
+	// Godot Agent fork: its class list differs from official Godot's, so it keeps
+	// its own doc cache instead of invalidating the one official Godot uses.
+	return EditorPaths::get_singleton()->get_cache_dir().path_join(vformat("editor_doc_cache-%d.%d-agent.res", GODOT_VERSION_MAJOR, GODOT_VERSION_MINOR));
 }
 
 String EditorHelp::get_script_doc_cache_full_path() {

@@ -1,9 +1,9 @@
 short_name = "godot"
-name = "Godot Engine"
+name = "Marionette"
 major = 4
 minor = 8
 patch = 0
 status = "stable"
 module_config = ""
-website = "https://godotengine.org"
+website = "https://github.com/appleking9136-byte/Marionette"
 docs = "4.8"
